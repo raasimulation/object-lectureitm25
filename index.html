@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>object</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: serif;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: left;
+            justify-content: left;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .slide.active {
+            opacity: 1;
+        }
+
+        .text-slide {
+            padding: 1rem;
+            font-size: 1.5rem;
+            max-width: 100%;
+            text-align: left;
+        }
+
+        .b-text {
+            background: white;
+            color: black;
+        }
+
+        .color-text {
+            color: black;
+        }
+
+        .image-slide {
+            width: 100%;
+            height: 100%;
+            background-size: 100% 100%;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+
+        .video-slide video {
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            object-fit: fill;
+        }
+
+        .top-aligned {
+            align-items: flex-start;
+        }
+
+        .bottom-aligned {
+            align-items: flex-end;
+        }
+
+        .progress-bar {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            height: 2px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .progress {
+            height: 100%;
+            background: #333;
+            width: 0%;
+            transition: width 0.1s;
+        }
+
+        .start-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: serif;
+            font-size: 1.2rem;
+            color: black;
+            text-decoration: underline 0.1rem;
+            border: none;
+            z-index: 100;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="slideshow"></div>
+    <div class="progress-bar">
+        <div class="progress"></div>
+    </div>
+    <button class="start-btn" id="startBtn">Start</button>
+
+    <script>
+        const slides = [
+            // INTRO //
+            {
+                type: 'b-text',
+                content: 'Please do not touch your screen unless told to do so.',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 5000
+            },
+            {
+                type: 'b-text',
+                content: 'This style of lecture has been adopted from Mindy Seu and Julio Correa Estrada, who have workshopped a series of lectures',
+                alignment: 'top',
+                typeTime: 4000,
+                stayTime: 4500
+            },
+            {
+                type: 'b-text',
+                content: 'during the “Cyberfeminism Index” and “A Sexual History of the Internet” performances',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 4000
+            },
+            {
+                type: 'b-text',
+                content: 'But we are not going to be touching on these topics, however',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 5500
+            },
+            {
+                type: 'b-text',
+                content: 'we are going to be focusing on the physicalities',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 5000
+            },
+            {
+                type: 'b-text',
+                content: 'that we own,',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 3000
+            },
+            {
+                type: 'b-text',
+                content: 'control',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 3000
+            },
+            {
+                type: 'b-text',
+                content: 'and hold in our hands.',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 5000,
+            },
+            {
+                type: 'b-text',
+                content: 'If your birthday is on an odd day, then your color will be pink.',
+                alignment: 'bottom',
+                typeTime: 4000,
+                stayTime: 7000,
+            },
+            {
+                type: 'b-text',
+                content: 'If your birthday is on an even day, then your color will be green.',
+                alignment: 'bottom',
+                typeTime: 3000,
+                stayTime: 5500,
+            },
+            {
+                type: 'b-text',
+                content: 'So the next slide will determine your color for the rest of the lecture. If that color shows up, you should read it.',
+                alignment: 'top',
+                typeTime: 6000,
+                stayTime: 6000,
+            },
+            {
+                type: 'b-text',
+                content: 'Let’s practice.',
+                alignment: 'top',
+                typeTime: 4000,
+                stayTime: 4000,
+            },
+            {
+                type: 'color-text',
+                content: 'We are in this room…',
+                alignment: 'bottom',
+                typeTime: 5000,
+                stayTime: 3500,
+            },
+            {
+                type: 'color-text',
+                content: 'Reading the parts of the lecture…',
+                alignment: 'bottom',
+                typeTime: 4000,
+                stayTime: 4500,
+            },
+            {
+                type: 'color-text',
+                content: 'which can be uncomfortable at first…',
+                alignment: 'bottom',
+                typeTime: 4000,
+                stayTime: 4500,
+            },
+            {
+                type: 'color-text',
+                content: 'to sound my voice for others to hear…',
+                alignment: 'bottom',
+                typeTime: 4000,
+                stayTime: 4500,
+            },
+            {
+                type: 'color-text',
+                content: 'I may speak louder…',
+                alignment: 'bottom',
+                typeTime: 4000,
+                stayTime: 4500,
+            },
+            {
+                type: 'color-text',
+                content: 'or I may speak softer…',
+                alignment: 'bottom',
+                typeTime: 4000,
+                stayTime: 4500,
+            },
+            {
+                type: 'b-text',
+                content: 'and I will voice these…',
+                alignment: 'top',
+                typeTime: 4000,
+                stayTime: 5000
+            },
+            {
+                type: 'b-text',
+                content: 'Are we ready?',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 3000
+            },
+            {
+                type: 'b-text',
+                content: 'Let’s begin.',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 3000
+            },
+            // CHAPTER 1 //
+            {
+                type: 'b-text',
+                content: 'Object as an object.',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 4000,
+            },
+            {
+                type: 'b-text',
+                content: 'In 2017, as a part of my first internship ever, I worked at the Class Equipment Production Center under the Turkish Ministry of Education.',
+                alignment: 'top',
+                typeTime: 5500,
+                stayTime: 6000,
+            },
+            {
+                type: 'b-text',
+                content: 'A remote place,',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 2000,
+            },
+            {
+                type: 'b-text',
+                content: 'a 30 min drive away from the capital of the country.',
+                alignment: 'top',
+                typeTime: 4000,
+                stayTime: 3000,
+            },
+            {
+                type: 'image',
+                content: '1.png',
+                stayTime: 4000
+            },
+            {
+                type: 'b-text',
+                content: 'Without much experience of how anything ever worked,',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 4000,
+            },
+            {
+                type: 'b-text',
+                content: 'I was thrown into a group of middle-aged to elderly people who were in a way clusters of knowledge.',
+                alignment: 'top',
+                typeTime: 4500,
+                stayTime: 4000,
+            },
+            {
+                type: 'b-text',
+                content: 'They all worked with different materials,',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 3500,
+            },
+            {
+                type: 'b-text',
+                content: 'creating different objects to be distributed within the school system.',
+                alignment: 'top',
+                typeTime: 4500,
+                stayTime: 3500,
+            },
+            {
+                type: 'image',
+                content: '2.jpg',
+                stayTime: 4000
+            },
+            {
+                type: 'b-text',
+                content: 'I remember on my first day,',
+                alignment: 'top',
+                typeTime: 2500,
+                stayTime: 2500,
+            },
+            {
+                type: 'b-text',
+                content: 'I cut my finger on the plate rolling machine.',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 2500,
+            },
+            {
+                type: 'b-text',
+                content: 'I saw the small blood stain on the 2mm aluminum sheet',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 3000,
+            },
+            {
+                type: 'b-text',
+                content: 'that got to the other worker through the assembly line.',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 4000,
+            },
+            {
+                type: 'b-text',
+                content: 'Since the rolling machine stacks the sheets together,',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 2500,
+            },
+            {
+                type: 'b-text',
+                content: 'worriedly I ran towards the next worker',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 3000,
+            },
+            {
+                type: 'b-text',
+                content: 'to inform him about this and stop the belt.',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 3000,
+            },
+            {
+                type: 'b-text',
+                content: 'Rushing to him, I said:',
+                alignment: 'top',
+                typeTime: 2000,
+                stayTime: 2500,
+            },
+            {
+                type: 'color-text',
+                content: '“Oh my god, stop stop stop the belt”',
+                alignment: 'bottom',
+                typeTime: 3000,
+                stayTime: 3500,
+            },
+            {
+                type: 'color-text',
+                content: '“What? What happened?”',
+                alignment: 'bottom',
+                typeTime: 2500,
+                stayTime: 3500,
+            },
+            {
+                type: 'color-text',
+                content: '“I cut my finger and, a-and it’s-”',
+                alignment: 'bottom',
+                typeTime: 2500,
+                stayTime: 3500,
+            },
+            {
+                type: 'b-text',
+                content: 'He wiped the 3 metal sheets with the arm of his long sleeve shirt, and said',
+                alignment: 'top',
+                typeTime: 3500,
+                stayTime: 3000,
+            },
+            {
+                type: 'color-text',
+                content: '“It’s okay, no one ever notices anything at the end”',
+                alignment: 'bottom',
+                typeTime: 3500,
+                stayTime: 3500,
+            },
+            {
+                type: 'image',
+                content: '3.jpg',
+                stayTime: 5000
+            },
+            {
+                type: 'b-text',
+                content: 'Occupational Safety laws in Türkiye require all employees in metal working facilities to wear protective mesh gloves.',
+                alignment: 'top',
+                typeTime: 4000,
+                stayTime: 4500,
+            },
+            {
+                type: 'b-text',
+                content: 'Still,',
+                alignment: 'top',
+                typeTime: 1700,
+                stayTime: 1000,
+            },
+            {
+                type: 'b-text',
+                content: 'I put on a bandage from the emergency kit on the wall,',
+                alignment: 'top',
+                typeTime: 3500,
+                stayTime: 3500,
+            },
+            {
+                type: 'b-text',
+                content: 'and sat back at my end of the line.',
+                alignment: 'top',
+                typeTime: 2500,
+                stayTime: 2500,
+            },
+            {
+                type: 'b-text',
+                content: 'This time slower,',
+                alignment: 'top',
+                typeTime: 2000,
+                stayTime: 2000,
+            },
+            {
+                type: 'b-text',
+                content: 'I continued placing the straight sheets on the rolling machine.',
+                alignment: 'top',
+                typeTime: 4000,
+                stayTime: 2500,
+            },
+            {
+                type: 'b-text',
+                content: 'The machine kept rolling',
+                alignment: 'top',
+                typeTime: 2500,
+                stayTime: 2000,
+            },
+            {
+                type: 'b-text',
+                content: 'and rolling',
+                alignment: 'top',
+                typeTime: 2000,
+                stayTime: 1000,
+            },
+            {
+                type: 'b-text',
+                content: 'and rolling',
+                alignment: 'top',
+                typeTime: 2000,
+                stayTime: 1000,
+            },
+            {
+                type: 'b-text',
+                content: 'The step after this was precise finishing.',
+                alignment: 'top',
+                typeTime: 3500,
+                stayTime: 2000,
+            },
+            {
+                type: 'b-text',
+                content: 'Removing any unevenness,',
+                alignment: 'top',
+                typeTime: 2000,
+                stayTime: 2000,
+            },
+            {
+                type: 'b-text',
+                content: 'only a smooth reflection',
+                alignment: 'top',
+                typeTime: 2000,
+                stayTime: 2000,
+            },
+            {
+                type: 'b-text',
+                content: 'of the next worker at the station.',
+                alignment: 'top',
+                typeTime: 2000,
+                stayTime: 6000,
+            },
+            {
+                type: 'image',
+                content: '4.jpg',
+                stayTime: 5000
+            },
+            {
+                type: 'b-text',
+                content: 'As much as we carry processed materials,',
+                alignment: 'top',
+                typeTime: 4000,
+                stayTime: 3000,
+            },
+            {
+                type: 'b-text',
+                content: 'they carry a trace of us.',
+                alignment: 'top',
+                typeTime: 4000,
+                stayTime: 4000,
+            },
+            {
+                type: 'b-text',
+                content: 'Whether it is fingerprints,',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 2000,
+            },
+            {
+                type: 'b-text',
+                content: 'or the blood marks left on the unrefined surface.',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 4000,
+            },
+            {
+                type: 'b-text',
+                content: 'The materials take shape',
+                alignment: 'top',
+                typeTime: 2000,
+                stayTime: 2000,
+            },
+            {
+                type: 'b-text',
+                content: 'and move towards a function in the same classroom we are sitting in. ',
+                alignment: 'top',
+                typeTime: 4200,
+                stayTime: 4000,
+            },
+            {
+                type: 'color-text',
+                content: 'Touch the surface of your table.',
+                alignment: 'bottom',
+                typeTime: 3000,
+                stayTime: 3500,
+            },
+            {
+                type: 'color-text',
+                content: 'Touch the plastic of your chair.',
+                alignment: 'bottom',
+                typeTime: 3000,
+                stayTime: 3500,
+            },
+            {
+                type: 'b-text',
+                content: 'Touch the glass of your phone.',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 3000,
+            },
+            {
+                type: 'image',
+                content: '5.jpg',
+                stayTime: 5000
+            },
+            {
+                type: 'b-text',
+                content: 'The object loses its past the second it enters its package.',
+                alignment: 'top',
+                typeTime: 4000,
+                stayTime: 3000,
+            },
+            {
+                type: 'b-text',
+                content: 'Timothy Morton describes these objects as hyperobjects.',
+                alignment: 'top',
+                typeTime: 3500,
+                stayTime: 3000,
+            },
+            {
+                type: 'b-text',
+                content: 'They take up space with their materials,',
+                alignment: 'top',
+                typeTime: 3500,
+                stayTime: 2500,
+            },
+            {
+                type: 'b-text',
+                content: 'even after they cease to exist',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 2500,
+            },
+            {
+                type: 'color-text',
+                content: '“Hyperobjects occupy a high-dimensional phase space that results in their being invisible to humans for stretches of time. - Morton, 2013”',
+                alignment: 'bottom',
+                typeTime: 4000,
+                stayTime: 5500,
+            },
+            {
+                type: 'image',
+                content: 'https://d2w9rnfcy7mm78.cloudfront.net/34654601/original_fab9759a10ce4416892f798ab00cf7a2.jpg?1739970224?bc=0',
+                stayTime: 5000
+            },
+            {
+                type: 'image',
+                content: '6.jpg',
+                stayTime: 5000
+            },
+            {
+                type: 'b-text',
+                content: 'Despite their flexibility in occupying space,',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 2500,
+            },
+            {
+                type: 'b-text',
+                content: 'the object gains its future when entering the palms of our hands.',
+                alignment: 'top',
+                typeTime: 3500,
+                stayTime: 3500,
+            },
+            {
+                type: 'b-text',
+                content: 'A refurbished meaning.',
+                alignment: 'top',
+                typeTime: 2500,
+                stayTime: 4000,
+            },
+            // CHAPTER 2 //
+            {
+                type: 'b-text',
+                content: 'Object as a companion.',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 4000,
+            },
+            {
+                type: 'color-text',
+                content: '“All objects must be given equal attention, whether they be human, non-human, natural, cultural, real or fictional. - Harman, 2018”',
+                alignment: 'bottom',
+                typeTime: 5000,
+                stayTime: 5000,
+            },
+            {
+                type: 'b-text',
+                content: 'This excerpt is from a 2018 book called “Object-Oriented Ontology: A New Theory of Everything” by Graham Harman.',
+                alignment: 'top',
+                typeTime: 4500,
+                stayTime: 4000,
+            },
+            {
+                type: 'b-text',
+                content: 'Harman coined the term "object-oriented philosophy", in his 1999 doctoral dissertation "Tool-Being: Elements in a Theory of Objects".',
+                alignment: 'top',
+                typeTime: 5000,
+                stayTime: 3000,
+            },
+            {
+                type: 'b-text',
+                content: 'Often seen as a subset of speculative realism,',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 2500,
+            },
+            {
+                type: 'b-text',
+                content: 'OOO distorts their related objects in the same basic manner as human consciousness and exist on an equal footing with one another.',
+                alignment: 'top',
+                typeTime: 5000,
+                stayTime: 4000,
+            },
+            {
+                type: 'image',
+                content: '7.jpg',
+                stayTime: 4000
+            },
+            {
+                type: 'image',
+                content: '8.jpg',
+                stayTime: 5000
+            },
+            {
+                type: 'b-text',
+                content: 'A 24 pages bright teal notebook with lines and text on the front cover.',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 4000,
+            },
+            {
+                type: 'color-text',
+                content: 'A 24 pages bright teal notebook with table of multiplication on the back cover.',
+                alignment: 'bottom',
+                typeTime: 4500,
+                stayTime: 3000,
+            },
+            {
+                type: 'image',
+                content: '9.jpg',
+                stayTime: 5000
+            },
+            {
+                type: 'b-text',
+                content: 'This exercise notebook,',
+                alignment: 'top',
+                typeTime: 2000,
+                stayTime: 1500,
+            },
+            {
+                type: 'b-text',
+                content: 'originated during the soviet era of Azerbaijan’s print production,',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 3500,
+            },
+            {
+                type: 'b-text',
+                content: 'is still up in the shelves.',
+                alignment: 'top',
+                typeTime: 2000,
+                stayTime: 3000,
+            },
+            {
+                type: 'b-text',
+                content: 'Something that I have been carrying with myself throughout the duration of this lecture,',
+                alignment: 'top',
+                typeTime: 3500,
+                stayTime: 3000,
+            },
+            {
+                type: 'b-text',
+                content: 'rolled and placed in my back pocket.',
+                alignment: 'top',
+                typeTime: 3500,
+                stayTime: 3000,
+            },
+            {
+                type: 'b-text',
+                content: 'Also called “thin” notebooks,',
+                alignment: 'top',
+                typeTime: 2000,
+                stayTime: 2000,
+            },
+            {
+                type: 'b-text',
+                content: 'these notebooks carry something more than a place in my back pocket.',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 3000,
+            },
+            {
+                type: 'video',
+                content: 'v4.mp4',
+                stayTime: 9000
+            },
+            {
+                type: 'b-text',
+                content: 'As a part of its assimilation campaign throughout 15 countries,',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 2000,
+            },
+            {
+                type: 'b-text',
+                content: 'the notebooks became symbols of quotidian education ephemera. ',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 2000,
+            },
+            {
+                type: 'b-text',
+                content: 'Almost generational in its possession, they flattened any identity that might be emerging within the blue lines of its insides.',
+                alignment: 'top',
+                typeTime: 4500,
+                stayTime: 4000,
+            },
+            {
+                type: 'image',
+                content: '10.jpg',
+                stayTime: 5000
+            },
+            {
+                type: 'color-text',
+                content: '“For non-Russians, social mobility and access to privileges could be obtained through cultural erasure and assimilation: first into the Russian linguistic and cultural community, and then – if one’s background permitted it – assimilation into the ethnic group.',
+                alignment: 'bottom',
+                typeTime: 6000,
+                stayTime: 4000,
+            },
+            {
+                type: 'video',
+                content: 'v3.mp4',
+                stayTime: 110000
+            },
+            {
+                type: 'color-text',
+                content: 'Russian became a mandatory language in schools across the USSR, and intermarriage with Russians for the purposes of russification was advocated by the Soviet state from the mid-1930s onward - Edgar, 2022.”',
+                alignment: 'bottom',
+                typeTime: 7000,
+                stayTime: 6000,
+            },
+            {
+                type: 'b-text',
+                content: 'In a way, the golden standard for an existing object became',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 2000,
+            },
+            {
+                type: 'color-text',
+                content: 'Nothing',
+                alignment: 'bottom',
+                typeTime: 2000,
+                stayTime: 1000,
+            },
+            {
+                type: 'color-text',
+                content: 'Nothing?',
+                alignment: 'bottom',
+                typeTime: 2000,
+                stayTime: 1000,
+            },
+            {
+                type: 'b-text',
+                content: 'Nothing.',
+                alignment: 'top',
+                typeTime: 1500,
+                stayTime: 4000,
+            },
+            {
+                type: 'image',
+                content: '11.jpg',
+                stayTime: 5000
+            },
+            {
+                type: 'b-text',
+                content: 'From the utilization of resources of each country to the labor of each worker,',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 2000,
+            },
+            {
+                type: 'b-text',
+                content: 'the exercise book served as a reminder of all the underlying networks that make it how it is even right now.',
+                alignment: 'top',
+                typeTime: 4000,
+                stayTime: 2000,
+            },
+            {
+                type: 'b-text',
+                content: 'Sold for only 0.07 cents,',
+                alignment: 'top',
+                typeTime: 2000,
+                stayTime: 1500,
+            },
+            {
+                type: 'b-text',
+                content: 'it still remains accessible and affordable,',
+                alignment: 'top',
+                typeTime: 2000,
+                stayTime: 1500,
+            },
+            {
+                type: 'b-text',
+                content: 'yet with an association much more noticeable than its function.',
+                alignment: 'top',
+                typeTime: 2000,
+                stayTime: 3000,
+            },
+            {
+                type: 'b-text',
+                content: 'In his focus project called “People for the Preservation of Unremarkable Photographs also known as [PPuP]”, Joe Moore says the following:',
+                alignment: 'top',
+                typeTime: 4000,
+                stayTime: 3000,
+            },
+            {
+                type: 'color-text',
+                content: '“The documentation of discreet found-objects, rather than composed mise-en-scène photography, turns the users lens 180 degrees to allow the other participants a metric on the content producers life.',
+                alignment: 'bottom',
+                typeTime: 5000,
+                stayTime: 6500,
+            },
+            {
+                type: 'color-text',
+                content: 'The photos thus take on a third degree of speculation; how are discrete objects indicative of human intention?”',
+                alignment: 'bottom',
+                typeTime: 5000,
+                stayTime: 4000,
+            },
+            {
+                type: 'b-text',
+                content: 'Some objects we view as standby elements of our life,',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 2000,
+            },
+            {
+                type: 'b-text',
+                content: 'some we view as dynamic carriers of ourselves.',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 2000,
+            },
+            {
+                type: 'b-text',
+                content: 'Within all of this, things we hold and grasp become undeniable subjects.',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 4000,
+            },
+            {
+                type: 'image',
+                content: '12.jpg',
+                stayTime: 5000
+            },
+            // INTERLUDE //
+            {
+                type: 'image',
+                content: 'https://d2w9rnfcy7mm78.cloudfront.net/27741449/original_ce631f92ff142d0ec2e9d7a06cd19ee2.jpg?1713934684?bc=0',
+                stayTime: 3000
+            },
+            {
+                type: 'b-text',
+                content: 'Interlude',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 3500,
+            },
+            {
+                type: 'b-text',
+                content: 'For this interlude, I want us to reimagine this screen.',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 4000,
+            },
+            {
+                type: 'b-text',
+                content: 'In the following slides make sure to be ready to move around with your phone, per instructions.',
+                alignment: 'top',
+                typeTime: 3500,
+                stayTime: 4000,
+            },
+            {
+                type: 'b-text',
+                content: 'Let’s start.',
+                alignment: 'top',
+                typeTime: 2000,
+                stayTime: 2500,
+            },
+            {
+                type: 'b-text',
+                content: 'INSTRUCTION: Hold your phone up above your head and look at the screen.',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 2000,
+            },
+            {
+                type: 'video',
+                content: 'v1.mp4',
+                stayTime: 30000
+            },
+            {
+                type: 'b-text',
+                content: 'INSTRUCTION: Put your phones next to each other to join the figures.',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 4000,
+            },
+            {
+                type: 'image',
+                content: '13.jpg',
+                stayTime: 10000
+            },
+            {
+                type: 'b-text',
+                content: 'INSTRUCTION: Make your phone obsolete.',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 2500,
+            },
+            {
+                type: 'image',
+                content: '14.jpg',
+                stayTime: 8000
+            },
+            {
+                type: 'b-text',
+                content: 'INSTRUCTION: Put your phone on the ground.',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 4000,
+            },
+            {
+                type: 'image',
+                content: '15.jpg',
+                stayTime: 10000
+            },
+            {
+                type: 'b-text',
+                content: 'INSTRUCTION: And finally lay your phone to rest.',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 4000,
+            },
+            {
+                type: 'image',
+                content: '16.jpg',
+                stayTime: 7000
+            },
+            // CHAPTER 3 //
+            {
+                type: 'b-text',
+                content: 'Objects beyond the room.',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 4000,
+            },
+            {
+                type: 'b-text',
+                content: 'Developed in Japan, 5S is a workplace organization method accompanying the just-in-time manufacturing method,',
+                alignment: 'top',
+                typeTime: 3500,
+                stayTime: 3000,
+            },
+            {
+                type: 'b-text',
+                content: 'taking its roots from German manufacturing principles during the Industrial Revolution period.',
+                alignment: 'top',
+                typeTime: 3500,
+                stayTime: 3000,
+            },
+            {
+                type: 'b-text',
+                content: 'The list is as follows:',
+                alignment: 'top',
+                typeTime: 2500,
+                stayTime: 2500,
+            },
+            {
+                type: 'b-text',
+                content: 'Sort',
+                alignment: 'top',
+                typeTime: 1500,
+                stayTime: 1500,
+            },
+            {
+                type: 'color-text',
+                content: 'Reduce time loss.',
+                alignment: 'bottom',
+                typeTime: 2500,
+                stayTime: 3000,
+            },
+            {
+                type: 'b-text',
+                content: 'Set in order',
+                alignment: 'top',
+                typeTime: 1500,
+                stayTime: 1500,
+            },
+            {
+                type: 'color-text',
+                content: 'Make it smooth.',
+                alignment: 'bottom',
+                typeTime: 2500,
+                stayTime: 3000,
+            },
+            {
+                type: 'b-text',
+                content: 'Standardize',
+                alignment: 'top',
+                typeTime: 1500,
+                stayTime: 1500,
+            },
+            {
+                type: 'color-text',
+                content: 'Establish a schedule',
+                alignment: 'bottom',
+                typeTime: 2500,
+                stayTime: 3000,
+            },
+            {
+                type: 'b-text',
+                content: 'Sustain',
+                alignment: 'top',
+                typeTime: 1500,
+                stayTime: 1500,
+            },
+            {
+                type: 'color-text',
+                content: 'Make sure the rules are followed.',
+                alignment: 'bottom',
+                typeTime: 2500,
+                stayTime: 3000,
+            },
+            {
+                type: 'image',
+                content: '17.jpg',
+                stayTime: 5500
+            },
+            {
+                type: 'b-text',
+                content: 'In his work, “Rotating Kitchen”,',
+                alignment: 'top',
+                typeTime: 2500,
+                stayTime: 1500,
+            },
+            {
+                type: 'b-text',
+                content: 'Zeger Reyers reimagines the kitchen, full of its objects,',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 2500,
+            },
+            {
+                type: 'b-text',
+                content: 'as something far far away from the Jamie Oliver TV show stages.',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 3000,
+            },
+            {
+                type: 'b-text',
+                content: 'But towards more of a microcosm that sustains itself and perpetually reinventing its orientation.',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 3000,
+            },
+            {
+                type: 'video',
+                content: 'v2.mp4',
+                stayTime: 47000
+            },
+            {
+                type: 'b-text',
+                content: 'Against all 3-4-5-6Ses,',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 1000,
+            },
+            {
+                type: 'b-text',
+                content: 'there is no orientation that will be correct.',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 2500,
+            },
+            {
+                type: 'color-text',
+                content: 'It is subjective.',
+                alignment: 'bottom',
+                typeTime: 1500,
+                stayTime: 2500,
+            },
+            {
+                type: 'image',
+                content: '18.jpg',
+                stayTime: 7000
+            },
+            {
+                type: 'color-text',
+                content: 'It is personal.',
+                alignment: 'bottom',
+                typeTime: 1500,
+                stayTime: 2500,
+            },
+            {
+                type: 'image',
+                content: '19.jpg',
+                stayTime: 7000
+            },
+
+            // EXIT //
+            {
+                type: 'b-text',
+                content: 'For the duration of this lecture,',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 2500,
+            },
+            {
+                type: 'b-text',
+                content: 'You have let me control your voices,',
+                alignment: 'top',
+                typeTime: 2500,
+                stayTime: 3500,
+            },
+            {
+                type: 'b-text',
+                content: 'your phones',
+                alignment: 'top',
+                typeTime: 2000,
+                stayTime: 3000,
+            },
+            {
+                type: 'b-text',
+                content: 'and your bodies in relation to the former.',
+                alignment: 'top',
+                typeTime: 3000,
+                stayTime: 3000,
+            },
+            {
+                type: 'b-text',
+                content: '.................................',
+                alignment: 'top',
+                typeTime: 6000,
+                stayTime: 1500,
+            },
+            {
+                type: 'b-text',
+                content: 'An object in the corner has been acting by itself and documenting all throughout.',
+                alignment: 'top',
+                typeTime: 3500,
+                stayTime: 5000,
+            },
+        ];
+
+        let currentSlide = 0;
+        let slideshowStarted = false;
+
+        function init() {
+            const container = document.getElementById('slideshow');
+
+            slides.forEach((slide, i) => {
+                const div = document.createElement('div');
+                div.className = `slide ${slide.type}`;
+
+                if (slide.type === 'image') {
+                    div.innerHTML = `<div class="image-slide" style="background-image:url('${slide.content}')"></div>`;
+                } else if (slide.type === 'video') {
+                    div.className += ' video-slide';
+                    div.innerHTML = `
+                        <video 
+                            src="${slide.content}" 
+                            playsinline 
+                            controls 
+                            preload="auto"
+                            >
+                        </video>
+                    `;
+                } else if (slide.type === 'color-text') {
+                    const colors = ['rgb(214, 247, 7)', 'magenta'];
+                    const randomIndex = Math.floor(Math.random() * colors.length);
+                    const color = colors[randomIndex];
+                    div.style.backgroundColor = color;
+                    div.className += ` text-slide ${slide.alignment}-aligned`;
+                    div.innerHTML = '<div class="typed-content"></div>';
+                } else {
+                    div.className += ` text-slide ${slide.alignment}-aligned`;
+                    div.innerHTML = '<div class="typed-content"></div>';
+                }
+
+                container.appendChild(div);
+            });
+        }
+
+        function startSlideshow() {
+            if (slideshowStarted) return;
+            slideshowStarted = true;
+            document.getElementById('startBtn').style.display = 'none';
+            showSlide(0);
+        }
+
+        function showSlide(index) {
+            document.querySelectorAll('.slide').forEach(slide => {
+                slide.classList.remove('active');
+                const content = slide.querySelector('.typed-content');
+                if (content) content.textContent = '';
+                const video = slide.querySelector('video');
+                if (video) {
+                    video.pause();
+                    video.currentTime = 0;
+                }
+            });
+
+            currentSlide = index;
+            const slide = document.querySelectorAll('.slide')[currentSlide];
+            slide.classList.add('active');
+            const config = slides[currentSlide];
+
+            if (config.type === 'video') {
+                const video = slide.querySelector('video');
+                if (video) {
+                    video.currentTime = 0;
+                    video.pause();
+                    video.muted = false;
+                    video.volume = 1.0;
+
+                    video.play().catch(err => {
+                        console.warn('Autoplay with sound failed, retrying muted:', err);
+                        video.muted = true;
+                        video.play();
+                    });
+
+                    video.onended = () => nextSlide();
+
+                    const checkDuration = setInterval(() => {
+                        if (video.duration && !isNaN(video.duration)) {
+                            startProgress(video.duration * 1000);
+                            clearInterval(checkDuration);
+                        }
+                    }, 200);
+                }
+                return;
+            }
+
+            if (config.type === 'image') {
+                startProgress(config.stayTime);
+                setTimeout(nextSlide, config.stayTime);
+            } else {
+                typeText(slide, config.content, config.typeTime);
+                setTimeout(() => {
+                    startProgress(config.stayTime);
+                    setTimeout(nextSlide, config.stayTime);
+                }, config.typeTime);
+            }
+        }
+
+        function typeText(slide, text, duration) {
+            const content = slide.querySelector('.typed-content');
+            const chars = text.split('');
+            const delay = duration / chars.length;
+            let i = 0;
+            function type() {
+                if (i < chars.length) {
+                    content.textContent += chars[i];
+                    i++;
+                    setTimeout(type, delay);
+                }
+            }
+            type();
+        }
+
+        function startProgress(duration) {
+            const progress = document.querySelector('.progress');
+            progress.style.width = '0%';
+            const start = Date.now();
+            const interval = setInterval(() => {
+                const elapsed = Date.now() - start;
+                const percent = Math.min((elapsed / duration) * 100, 100);
+                progress.style.width = percent + '%';
+                if (percent >= 100) clearInterval(interval);
+            }, 50);
+        }
+
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % slides.length;
+            showSlide(currentSlide);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            init();
+            document.getElementById('startBtn').addEventListener('click', startSlideshow);
+        });
+    </script>
+</body>
+
+</html>
